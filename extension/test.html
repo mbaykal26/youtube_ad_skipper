@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Ad Skipper - Extension Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #FF0000;
+            border-bottom: 3px solid #FF0000;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #333;
+            margin-top: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #FF0000;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #CC0000;
+        }
+        .fake-skip-button {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .instruction {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 YouTube Ad Skipper - Extension Test Page</h1>
+
+        <div class="instruction">
+            <strong>📋 Instructions:</strong>
+            <ol>
+                <li>Install the extension in Chrome/Edge (Load unpacked from <code>extension</code> folder)</li>
+                <li>Open Developer Console (F12) to see extension messages</li>
+                <li>Run each test below by clicking the buttons</li>
+                <li>Check console for: <code>[YT Ad Skipper]</code> messages</li>
+            </ol>
+        </div>
+
+        <h2>Test 1: Extension Loaded Check</h2>
+        <div class="test-section">
+            <p>Check if the extension is loaded and active on this page.</p>
+            <button onclick="checkExtensionLoaded()">Check Extension Status</button>
+            <div id="extension-status"></div>
+        </div>
+
+        <h2>Test 2: Simulate Skip Button (English)</h2>
+        <div class="test-section">
+            <p>Creates a fake "Skip Ad" button. The extension should click it within 1 second.</p>
+            <button onclick="createFakeSkipButton('english')">Create English Skip Button</button>
+            <div id="english-test-result"></div>
+        </div>
+
+        <h2>Test 3: Simulate Skip Button (Turkish)</h2>
+        <div class="test-section">
+            <p>Creates a fake "Reklamı Atla" button. Extension should detect Turkish and click it.</p>
+            <button onclick="createFakeSkipButton('turkish')">Create Turkish Skip Button</button>
+            <div id="turkish-test-result"></div>
+        </div>
+
+        <h2>Test 4: Cooldown Test</h2>
+        <div class="test-section">
+            <p>Creates 3 buttons in quick succession. Extension should click first, skip second (cooldown), click third (after cooldown).</p>
+            <button onclick="testCooldown()">Test Cooldown Mechanism</button>
+            <div id="cooldown-test-result"></div>
+        </div>
+
+        <h2>Test 5: Selector Priority Test</h2>
+        <div class="test-section">
+            <p>Creates buttons with different selectors to test priority order.</p>
+            <button onclick="testSelectorPriority()">Test Selector Priority</button>
+            <div id="selector-test-result"></div>
+        </div>
+
+        <h2>Test 6: Performance Check</h2>
+        <div class="test-section">
+            <p>Check extension performance metrics.</p>
+            <button onclick="checkPerformance()">Check Performance</button>
+            <div id="performance-result"></div>
+        </div>
+
+        <h2>Console Messages Reference</h2>
+        <div class="test-section">
+            <p>These are the messages you should see in console when extension works correctly:</p>
+            <pre>
+<strong>✅ Expected Console Messages:</strong>
+
+[YT Ad Skipper] Extension loaded and ready!
+[YT Ad Skipper] MutationObserver started
+[YT Ad Skipper] Fallback polling started
+[YT Ad Skipper] ✓ Ad skipped successfully! (Total: 1)
+[YT Ad Skipper] ✓ Ad skipped successfully! (Total: 2)
+
+<strong>❌ Should NOT See:</strong>
+
+Uncaught TypeError: ...
+Uncaught ReferenceError: ...
+Failed to execute 'querySelector' ...
+            </pre>
+        </div>
+
+        <h2>Next Steps</h2>
+        <div class="test-section">
+            <ol>
+                <li>✅ All tests on this page pass</li>
+                <li>🎬 Test on real YouTube: <a href="https://www.youtube.com" target="_blank">youtube.com</a></li>
+                <li>📊 Check Chrome Task Manager (Shift+Esc) - CPU should be 0-1%</li>
+                <li>🌍 Test in multiple browsers (Chrome, Edge, Firefox)</li>
+                <li>📖 Review full testing guide: <code>TESTING_GUIDE.md</code></li>
+                <li>🚀 Submit to Chrome Web Store when all tests pass!</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Test 1: Check if extension is loaded
+        function checkExtensionLoaded() {
+            const result = document.getElementById('extension-status');
+
+            // Check if extension injected console message
+            console.log('🧪 TEST: Checking if extension is active...');
+
+            result.innerHTML = '<div class="info">Check the console (F12) for:<br><code>[YT Ad Skipper] Extension loaded and ready!</code><br><br>If you see this message, extension is working! ✅<br>If not, make sure you loaded the extension in chrome://extensions/</div>';
+        }
+
+        // Test 2 & 3: Create fake skip button
+        function createFakeSkipButton(language) {
+            const resultId = language + '-test-result';
+            const result = document.getElementById(resultId);
+
+            // Remove any existing fake button
+            const existing = document.querySelector('.test-fake-button');
+            if (existing) existing.remove();
+
+            // Create button based on language
+            const button = document.createElement('button');
+            button.className = 'fake-skip-button test-fake-button';
+
+            if (language === 'english') {
+                button.className += ' ytp-ad-skip-button';
+                button.textContent = 'Skip Ad';
+                button.setAttribute('aria-label', 'Skip Ad');
+            } else if (language === 'turkish') {
+                button.className += ' ytp-ad-skip-button';
+                button.textContent = 'Reklamı Atla';
+                button.setAttribute('aria-label', 'Reklamı Atla');
+            }
+
+            // Position it visibly
+            button.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; padding: 15px 30px; font-size: 18px;';
+
+            // Add click listener to verify extension clicked it
+            button.addEventListener('click', function() {
+                result.innerHTML = '<div class="success">✅ SUCCESS! Extension clicked the button!<br>Check console for: <code>✓ Ad skipped successfully!</code></div>';
+                setTimeout(() => button.remove(), 2000);
+            });
+
+            document.body.appendChild(button);
+
+            result.innerHTML = '<div class="info">⏳ Fake skip button created! Extension should click it within 1 second...<br>Watch the console (F12) for skip message.</div>';
+
+            console.log(`🧪 TEST: Created fake ${language} skip button`);
+        }
+
+        // Test 4: Cooldown test
+        function testCooldown() {
+            const result = document.getElementById('cooldown-test-result');
+            let clickCount = 0;
+
+            result.innerHTML = '<div class="info">⏳ Creating 3 buttons with 0.5s interval...<br>Expected: Click #1, Skip #2 (cooldown), Click #3 (after 3s)</div>';
+
+            function createTestButton(num) {
+                const btn = document.createElement('button');
+                btn.className = 'ytp-ad-skip-button test-cooldown-button';
+                btn.textContent = `Skip Ad #${num}`;
+                btn.style.cssText = `position: fixed; top: ${30 + num * 60}px; right: 20px; z-index: 9999; padding: 10px 20px;`;
+
+                btn.addEventListener('click', function() {
+                    clickCount++;
+                    console.log(`🧪 TEST: Button #${num} was clicked (total clicks: ${clickCount})`);
+                    btn.style.background = 'green';
+                    setTimeout(() => btn.remove(), 1000);
+                });
+
+                document.body.appendChild(btn);
+                console.log(`🧪 TEST: Created button #${num}`);
+            }
+
+            // Button 1: Should be clicked
+            createTestButton(1);
+
+            // Button 2: 500ms later (during cooldown, should be skipped)
+            setTimeout(() => createTestButton(2), 500);
+
+            // Button 3: 3500ms later (after cooldown, should be clicked)
+            setTimeout(() => createTestButton(3), 3500);
+
+            // Check results after 5 seconds
+            setTimeout(() => {
+                const expected = 2; // Should click button 1 and 3, skip button 2
+                if (clickCount === expected) {
+                    result.innerHTML = `<div class="success">✅ COOLDOWN TEST PASSED!<br>Clicked: ${clickCount}/${expected} buttons (correct!)<br>Button #2 was correctly skipped during cooldown.</div>`;
+                } else {
+                    result.innerHTML = `<div class="error">❌ COOLDOWN TEST FAILED<br>Expected: ${expected} clicks, Got: ${clickCount}<br>Check console for details.</div>`;
+                }
+            }, 5000);
+        }
+
+        // Test 5: Selector priority
+        function testSelectorPriority() {
+            const result = document.getElementById('selector-test-result');
+
+            // Clean up any existing test buttons
+            document.querySelectorAll('.selector-test-btn').forEach(btn => btn.remove());
+
+            // Create buttons with different selectors
+            const buttons = [
+                { selector: 'class', class: 'ytp-ad-skip-button selector-test-btn', text: 'Class Selector' },
+                { selector: 'aria', class: 'selector-test-btn', ariaLabel: 'Skip Ad', text: 'ARIA Selector' },
+                { selector: 'turkish', class: 'selector-test-btn', ariaLabel: 'Atla', text: 'Turkish ARIA' }
+            ];
+
+            let clickedButton = null;
+
+            buttons.forEach((btnConfig, index) => {
+                const btn = document.createElement('button');
+                btn.className = btnConfig.class;
+                if (btnConfig.ariaLabel) btn.setAttribute('aria-label', btnConfig.ariaLabel);
+                btn.textContent = btnConfig.text;
+                btn.style.cssText = `position: fixed; top: ${100 + index * 60}px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 10px 20px;`;
+
+                btn.addEventListener('click', function() {
+                    clickedButton = btnConfig.selector;
+                    console.log(`🧪 TEST: ${btnConfig.selector} button was clicked`);
+                    btn.style.background = 'green';
+
+                    setTimeout(() => {
+                        document.querySelectorAll('.selector-test-btn').forEach(b => b.remove());
+                        result.innerHTML = `<div class="success">✅ Extension clicked: <strong>${btnConfig.text}</strong><br>Selector: ${btnConfig.selector}</div>`;
+                    }, 1000);
+                });
+
+                document.body.appendChild(btn);
+            });
+
+            result.innerHTML = '<div class="info">⏳ Created 3 buttons with different selectors.<br>Extension should click the first one it finds (usually class selector).<br>Watch which one gets clicked!</div>';
+            console.log('🧪 TEST: Created selector priority test buttons');
+        }
+
+        // Test 6: Performance check
+        function checkPerformance() {
+            const result = document.getElementById('performance-result');
+
+            let info = '<div class="info">';
+            info += '<strong>📊 Performance Check:</strong><br><br>';
+
+            // Memory
+            if (performance.memory) {
+                const usedMB = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(2);
+                const totalMB = (performance.memory.totalJSHeapSize / 1024 / 1024).toFixed(2);
+                info += `Memory: ${usedMB} MB / ${totalMB} MB<br>`;
+            }
+
+            // Timing
+            info += `Page Load: ${(performance.now() / 1000).toFixed(2)} seconds<br><br>`;
+
+            info += '<strong>To check extension resource usage:</strong><br>';
+            info += '1. Press <code>Shift + Esc</code> to open Chrome Task Manager<br>';
+            info += '2. Find "YouTube Ad Skipper" extension<br>';
+            info += '3. Check CPU: Should be 0-1% ✅<br>';
+            info += '4. Check Memory: Should be <5MB ✅<br>';
+            info += '</div>';
+
+            result.innerHTML = info;
+            console.log('🧪 TEST: Performance check completed');
+        }
+
+        // Auto-check extension on load
+        window.addEventListener('load', function() {
+            console.log('🧪 TEST PAGE LOADED');
+            console.log('🧪 Check console for: [YT Ad Skipper] messages');
+            console.log('🧪 If you see extension messages, it\'s working!');
+        });
+    </script>
+</body>
+</html>
